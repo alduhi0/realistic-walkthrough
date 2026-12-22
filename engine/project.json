@@ -1,0 +1,9 @@
+{
+ "name": "Sample-Building",
+ "floor_height": 3.4,
+ "sun": [0.337, 0.833, 0.438],
+ "levels": {
+  "0": {"unit": "G", "title": "Ground floor", "day": 1.4},
+  "1": {"unit": "F1", "title": "First floor", "day": 1.8}
+ }
+}

@@ -1,0 +1,8 @@
+project/
+__pycache__/
+engine/model/out/
+engine/shots/
+engine/online-site/
+engine/*.html
+*.blend
+*.blend1
