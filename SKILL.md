@@ -6,6 +6,8 @@ compatibility: Claude Code on Windows, macOS or Linux with Blender 4.2, Node 22 
 
 # Realistic walk-through from a plan
 
+If you were asked to change the engine itself, not to build a building, read `CONTRIBUTING.md` (in the repository https://github.com/alduhi0/realistic-walkthrough if it is not in this folder) instead.
+
 You produce one HTML file. The person opens it, clicks the floor, and walks through a building that looks lit by real lamps and a real sun. An engine in `engine/` already does the hard parts and has been debugged on a real four-level building. Your work is to describe the building correctly, choose materials, look at the result, and fix what you see. Extend the engine where the building needs it; do not rewrite it, because most of its odd-looking lines exist to prevent a defect that really happened (`references/known-mistakes.md`).
 
 ## How it gets realistic

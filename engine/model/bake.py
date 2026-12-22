@@ -1,3 +1,4 @@
+"""Renders the light of one part of the building in Blender Cycles: daylight and lamp light into light-map pictures (big surfaces) and into vertex colours (furniture). Called by build.js render/update."""
 import sys,os,time,ctypes
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 A=sys.argv[sys.argv.index('--')+1:]; MODE=A[0]; TARGETS=A[1].split(','); RN=MODE=='render'; SC=float(A[2]) if len(A)>2 and not RN else 1.; SQ=float(A[3]) if len(A)>3 and not RN else 1.

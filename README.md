@@ -40,11 +40,21 @@ To try the engine without an agent: copy `engine/` to `project/`, then in `proje
 
 | | |
 |---|---|
-| `AGENTS.md` | instructions for any agent (`CLAUDE.md` and `GEMINI.md` point to it) |
+| `AGENTS.md` | instructions for any agent to build a walk-through (`CLAUDE.md` and `GEMINI.md` point to it) |
 | `SKILL.md` | the same as a Claude skill |
-| `engine/` | the tested engine with a sample building |
-| `references/` | details: plan to model, materials, light, quality checks, known mistakes |
-| `docs/` | the live demo |
+| `CONTRIBUTING.md` | for changing the engine itself: where to start, how to test, rules |
+| `CHANGELOG.md` | what changed in each version |
+| `engine/` | the tested engine with a sample building: `model/` (Blender, Python), `web/` (viewer), `tests/` |
+| `references/` | details for building: plan to model, materials, light, quality checks, known mistakes |
+| `dev/` | `architecture.md` (every file and the pipeline), `status.md` (done, tested, open, next) |
+| `prompts/` | ready prompts in Arabic and English |
+| `tools/` | `try.js` (test copy), `demo.js` (update the demo), `release.js` (make the skill and the zip) |
+| `plan/` | put your plan here |
+| `docs/` | the live demo (GitHub Pages) |
+
+## Continue the work
+
+Anyone, or any AI model, can pick this up: clone it, open the folder, and say *Read CONTRIBUTING.md and dev/status.md, then continue.* Everything needed is in the repository; nothing lives only in a chat.
 
 ## Honest limits
 

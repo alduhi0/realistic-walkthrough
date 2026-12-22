@@ -1,3 +1,4 @@
+"""Turns layout.py into Blender-ready parts: checks the layout, then packs every surface into the light-map picture of its part (pack, GAP)."""
 import sys,os,json,time,pickle
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 import bpy

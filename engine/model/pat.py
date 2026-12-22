@@ -1,3 +1,4 @@
+"""Geometric star pattern (Hankin method on a 4.8.8 tiling), used by tex.py and for carved doors and screens."""
 import numpy as np, math
 PH=math.radians(30)
 def cell_segments(phi=PH, ext=True):

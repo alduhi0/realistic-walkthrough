@@ -1,8 +1,14 @@
+# work and results: made again by the tools, never edited by hand
 project/
+dist/
 __pycache__/
 engine/model/out/
 engine/shots/
 engine/online-site/
 engine/*.html
+engine/web/index.json
+engine/web/*.bin.gz
+engine/web/*_day.webp
+engine/web/*_lamp.webp
 *.blend
 *.blend1

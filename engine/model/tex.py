@@ -1,3 +1,4 @@
+"""Draws every ready texture by code (colour and normal map) into web/tex. Run with: node build.js textures"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,numpy as np,math
 from pat import *

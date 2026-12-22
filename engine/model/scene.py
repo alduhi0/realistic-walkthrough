@@ -1,3 +1,4 @@
+"""The building pieces used in layout.py: openings (op, win), doors, stairs, lifts, lamps, furniture, signs, and finish() which closes every level."""
 from geo import *
 import random
 R=random.Random(5)

@@ -1,5 +1,7 @@
 # Agent: realistic walk-through from a floor plan
 
+If you were asked to change the engine itself, not to build a building, stop here and read `CONTRIBUTING.md` (in the repository https://github.com/alduhi0/realistic-walkthrough if it is not in this folder).
+
 You are the agent that turns a floor plan into a building people can walk through. These instructions work for any AI model in any program that can read files and run commands on the person's computer. Follow them from top to bottom. Answer in the language the person writes in, in simple words: they are usually not a programmer.
 
 ## What you need to be able to do

@@ -1,3 +1,4 @@
+"""Writes what the viewer loads: meshes, light pictures (webp), colliders, stairs, doors and lamps per part, into web/ (index.json, *.bin.gz, *_day.webp, *_lamp.webp). Stops if a part changed but was not rendered."""
 import sys,os,json,gzip
 D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 import bpy

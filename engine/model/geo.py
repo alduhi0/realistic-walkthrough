@@ -1,3 +1,4 @@
+"""Geometry kernel: Unit (one part), Room, wall(), and the shapes everything is made of. Plan coordinates: x right, y toward the street, h up, in metres."""
 # geometry kernel. plan coords: x right, y toward street, h up
 import math, os, json, numpy as np
 from mathutils.geometry import tessellate_polygon

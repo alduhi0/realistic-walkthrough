@@ -1,3 +1,4 @@
+/* The viewer: loads the parts, builds three.js materials from the baked light, mirrors, signs, day and night, collision and the main loop. */
 const T=THREE,$=s=>document.getElementById(s),PI=Math.PI,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 let FL={},UN={},LV=[],MT={},SUN;   // level names, level parts, level numbers, materials: all from the model
 const st={night:false,nk:0,started:false,zone:null,outside:true,exp:1};
