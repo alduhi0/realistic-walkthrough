@@ -8,7 +8,8 @@ const die=m=>{console.error(m);process.exit(1)};
 if(!fs.existsSync(site))die(`no ${site}: run  node build.js update  in the project first`);
 let q={};try{q=JSON.parse(fs.readFileSync(path.join(P,'model/out/quality.json'),'utf8'))}catch{}
 const rough=Object.keys(q).filter(k=>q[k]!=='full');if(rough.length)die(`light in ${rough.join(', ')} is not full quality: run  node build.js update  (without fast) first`);
-for(const f of fs.readdirSync(docs))if(!['.nojekyll','preview.jpg'].includes(f))fs.rmSync(path.join(docs,f),{recursive:true});
+for(const f of fs.readdirSync(docs))if(!['.nojekyll','preview.jpg','mosque'].includes(f))   // docs/mosque is the real-project example, made elsewhere
+  fs.rmSync(path.join(docs,f),{recursive:true});
 fs.cpSync(site,docs,{recursive:true});
 const shot=fs.existsSync(path.join(P,'shots'))&&fs.readdirSync(path.join(P,'shots')).find(f=>/_1_day\.jpg$/.test(f)&&!f.startsWith('outside'));
 if(shot)fs.copyFileSync(path.join(P,'shots',shot),path.join(docs,'preview.jpg'));

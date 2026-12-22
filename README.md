@@ -6,6 +6,8 @@ An AI agent that turns a floor plan into a photo-real 3D building you can walk t
 
 ![Rooms of the sample building](docs/preview.jpg)
 
+**[See it on a real project](https://alduhi0.github.io/realistic-walkthrough/mosque/)**: a four-level mosque (basement, ground floor, two upper floors) with separate areas for men and women, two stairs and lifts. Shown without its name and location.
+
 ## What it does
 
 - **Reads a plan** (PDF, image, drawing or plain measurements) and builds walls, doors, windows, stairs, lifts and furniture in real metres.

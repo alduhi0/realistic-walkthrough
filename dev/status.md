@@ -11,6 +11,7 @@ Keep this file current: whoever continues (a person or any AI model) starts here
 - Render resumes after a cut; a fast render is replaced by full quality on the next `update`.
 - Instructions for any agent (`AGENTS.md`) and as a Claude skill (`SKILL.md`).
 - Live demo in `docs/`, published with GitHub Pages.
+- `docs/mosque/`: the real project the engine came from, anonymous (no name, city or street). It is made in that project's private repository, not here; `tools/demo.js` leaves it alone.
 
 ## Tested
 
