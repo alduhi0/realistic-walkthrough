@@ -7,8 +7,9 @@ const U={kD:{value:1},kL:{value:1},night:{value:0},occRef:{value:.35},time:{valu
 async function bin(id,gz){ // data comes from the page itself (single file) or from a folder while developing
   const e=$('d:'+id);
   if(e){const s=atob(e.textContent),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);e.remove();return gz?gunzip(a):a}
-  if(gz&&document.documentElement.dataset.b64){const s=atob(await (await fetch(id.replace('.gz','')+'.json')).json()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return gunzip(a)} // online build
-  const a=new Uint8Array(await (await fetch(id)).arrayBuffer());return gz?gunzip(a):a}
+  const a=await pull(id,gz);return gz?gunzip(a):a}
+/* online: every file is asked for at once at start (pull), then used in order; one after another took minutes on a slow line */
+const PULL={};function pull(id,gz){return PULL[id]??=(gz&&document.documentElement.dataset.b64?fetch(id.replace('.gz','')+'.json').then(r=>r.json()).then(t=>{const s=atob(t),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}):fetch(id).then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b)))}
 async function gunzip(a){return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
 async function image(id){const b=new Blob([await bin(id)],{type:'image/webp'});return createImageBitmap(b,{imageOrientation:'flipY',colorSpaceConversion:'none',premultiplyAlpha:'none'})}
 async function texture(id,srgb,rep=true){const t=new T.Texture(await image(id));t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}t.needsUpdate=true;return t}
@@ -195,7 +196,7 @@ function visible(){const l=level(),r=st.room,n=r?r.name:'',out=!r&&l===0,stairs=
   const V={G:l===0||stairs||n==='school'||open,F1:l===1||stairs||open,F2:l===2||stairs||open,B:l===-1||stairs||n==='school',S:l>=0};for(const k in units)units[k].visible=V[k];skyM.visible=l>=0}
 let toastT;
 function zoneTick(force){const l=level();let r=roomAt(l,pl.x,pl.z);if(r!==st.room||force){st.room=r;visible();const t=probe(r,l);scene.environment=t;
-   const name=r?r.title:'الشارع';if(name&&st.started){$('where').innerHTML='<b>'+name+'</b><span>'+(r?FL[l]:'خارج المبنى')+'</span>'}
+   const name=r?tr(r.title):tr('الشارع');if(name&&st.started){$('where').innerHTML='<b>'+name+'</b><span>'+tr(r?FL[l]:'خارج المبنى')+'</span>'}
    acts()}
   }
 function light(dt){const n=st.night?1:0;if(Math.abs(st.nk-n)>.001){st.nk+=clamp(n-st.nk,-dt*1.1,dt*1.1)}U.night.value=st.nk;
@@ -224,18 +225,19 @@ function drawPlan(){const c=$('map'),k=24,g=c.getContext('2d'),W=15.4,H=39,s=c.w
   const col={hall:'#bcdccf',whall:'#cfdff5',corW:'#dbe6f6',lobW:'#dbe6f6',vesW:'#dbe6f6',ywc:'#e2ebf7',ywo:'#eef2f7',wudu_w:'#c9e3ea',wudu_m:'#c9e3ea',wash:'#f0d8cd',serv:'#f3e1da',ymv:'#d5e8de',ymo:'#e6f0e8',c1:'#f5e3c0',c2:'#f5e3c0',school:'#f3e2c4',kitchen:'#f5e3c0',laundry:'#ecdfca'};
   for(const r of IDX.meta.rooms)if(r.fl===mapF){g.beginPath();r.poly.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=col[r.name]||'#e6e8e2';g.fill()}
   g.strokeStyle='#23433d';g.lineCap='square';for(const[a,b,cc,d,t]of IDX.meta.walls[mapF]){g.lineWidth=t*2;g.beginPath();g.moveTo(a,b);g.lineTo(cc,d);g.stroke()}
-  g.fillStyle='#23433d';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';
-  for(const r of IDX.meta.rooms)if(r.fl===mapF&&r.title){let X=r.poly.map(p=>p[0]),Z=r.poly.map(p=>p[1]),x=(Math.min(...X)+Math.max(...X))/2,z=(Math.min(...Z)+Math.max(...Z))/2,w=Math.max(...X)-Math.min(...X);if(r.name==='ymv')x=11.4;if(r.name==='ywc'){x=1.2;z=25;w=2.2}const t=r.title.split(' '),narrow=w<3.2;g.font=(narrow?.4:.62)+'px Tahoma';const L=narrow?t.reduce((a,q)=>{const e=a[a.length-1];if(e&&(e+' '+q).length<10)a[a.length-1]=e+' '+q;else a.push(q);return a},[]):[r.title];L.forEach((q,i)=>g.fillText(q,x,z+(i-(L.length-1)/2)*.55,w-.2))}
+  g.fillStyle='#23433d';g.textAlign='center';g.textBaseline='middle';g.direction=LANG==='ar'?'rtl':'ltr';
+  for(const r of IDX.meta.rooms)if(r.fl===mapF&&r.title){let X=r.poly.map(p=>p[0]),Z=r.poly.map(p=>p[1]),x=(Math.min(...X)+Math.max(...X))/2,z=(Math.min(...Z)+Math.max(...Z))/2,w=Math.max(...X)-Math.min(...X),ttl=tr(r.title);if(r.name==='ymv')x=11.4;if(r.name==='ywc'){x=1.2;z=25;w=2.2}const t=ttl.split(' '),narrow=w<3.2;g.font=(narrow?.4:.62)+'px Tahoma';const L=narrow?t.reduce((a,q)=>{const e=a[a.length-1];if(e&&(e+' '+q).length<10)a[a.length-1]=e+' '+q;else a.push(q);return a},[]):[ttl];L.forEach((q,i)=>g.fillText(q,x,z+(i-(L.length-1)/2)*.55,w-.2))}
   if(level()===mapF){g.save();g.translate(pl.x,clamp(pl.z,0,39.5));g.rotate(-pl.yaw);g.fillStyle='#c0392b';g.beginPath();g.moveTo(0,-.75);g.lineTo(.5,.55);g.lineTo(0,.25);g.lineTo(-.5,.55);g.fill();g.restore()}
-  if(mapF>=0){const a=6.3,b=mapF?21.5:21,q=.555,L=5;g.save();g.translate(a,b);g.rotate(-q);g.strokeStyle=g.fillStyle='#b3541e';g.lineWidth=.14;g.setLineDash([.45,.28]);g.beginPath();g.moveTo(0,0);g.lineTo(0,L);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(-.35,L);g.lineTo(0,L+.75);g.lineTo(.35,L);g.fill();g.restore();g.fillStyle='#b3541e';g.font='.46px Tahoma';g.fillText('القبلة المحسوبة ≈ 131.6°',a,b-.5)}
-  if(mapF===0){g.fillStyle='#4a5a58';g.fillRect(-1,35.4,20,4.5);g.fillStyle='#fff';g.font='.8px Tahoma';g.fillText('الشارع',7.2,37.3)}
+  if(mapF>=0){const a=6.3,b=mapF?21.5:21,q=.555,L=5;g.save();g.translate(a,b);g.rotate(-q);g.strokeStyle=g.fillStyle='#b3541e';g.lineWidth=.14;g.setLineDash([.45,.28]);g.beginPath();g.moveTo(0,0);g.lineTo(0,L);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(-.35,L);g.lineTo(0,L+.75);g.lineTo(.35,L);g.fill();g.restore();g.fillStyle='#b3541e';g.font='.46px Tahoma';g.fillText(tr('القبلة المحسوبة ≈ 131.6°'),a,b-.5)}
+  if(mapF===0){g.fillStyle='#4a5a58';g.fillRect(-1,35.4,20,4.5);g.fillStyle='#fff';g.font='.8px Tahoma';g.fillText(tr('الشارع'),7.2,37.3)}
   [...$('floors').children].forEach(b=>b.setAttribute('aria-current',+b.dataset.f===mapF))}
 function openPlan(){mapF=level();$('plan').hidden=false;$('tips').hidden=true;document.exitPointerLock?.();drawPlan()}
 $('map').onclick=e=>{const c=$('map'),b=c.getBoundingClientRect(),s=c.width/15.4,x=(e.clientX-b.left)/b.width*c.width/s-.55,z=(e.clientY-b.top)/b.height*c.height/s+1.2;if(mapF===0&&z>35.3){go(clamp(x,-3,17),37.6,0,0);$('plan').hidden=true;return}const r=roomAt(mapF,x,z);if(!r)return;const p={x,z};if(STW(x,z)||SCH(x,z)&&mapF===0){p.z=SCH(x,z)?34.4:13.5}collide(p,mapF);const y=r.name==='hall'||r.name==='whall'?PI:pl.yaw;go(p.x,p.z,mapF,y);$('plan').hidden=true};
-function tips(){$('tiplist').innerHTML=TIPS.map((t,i)=>`<li><h3><i>${i+1}</i>${t.h}</h3><p>${t.p}</p>${t.go?`<button data-i="${i}">شوفها في المكان</button>`:''}</li>`).join('');$('tiplist').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){go(...TIPS[i].go);if(innerWidth<900)$('tips').hidden=true}}}
+function tips(){$('tiplist').innerHTML=TIPS.map((t,i)=>{const L=LANG==='ar'?null:LTIPS[LANG][i];return`<li><h3><i>${i+1}</i>${L?L[0]:t.h}</h3><p>${L?L[1]:t.p}</p>${t.go?`<button data-i="${i}">${tr('شوفها في المكان')}</button>`:''}</li>`}).join('');$('tiplist').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){go(...TIPS[i].go);if(innerWidth<900)$('tips').hidden=true}}}
 function enter(){if(!st.started){st.started=true;document.body.classList.add('in');zoneTick(true)}renderer.domElement.focus()}
 function lock(){try{const p=renderer.domElement.requestPointerLock?.();p?.catch?.(()=>{})}catch(e){}}
 function ui(){
+  window.onLang=()=>{zoneTick(true);tips();acts();if(!$('plan').hidden)drawPlan();recap()}; // a language change redraws the texts the code wrote
   $('enter').onclick=()=>{enter();hint(true)};moveUI();$('bNight').onclick=()=>{st.night=!st.night;$('bNight').setAttribute('aria-pressed',st.night);setTimeout(()=>zoneTick(true),950)};
   $('bPlan').onclick=()=>$('plan').hidden?openPlan():($('plan').hidden=true);$('bTips').onclick=()=>{$('tips').hidden=!$('tips').hidden;$('plan').hidden=true;document.exitPointerLock?.()};
   document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>$(b.dataset.x).hidden=true);
@@ -256,7 +258,8 @@ function ui(){
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputColorSpace=T.SRGBColorSpace;$('stage').append(renderer.domElement);
   scene=new T.Scene();scene.fog=new T.Fog(0xb8c7d6,38,120);camera=new T.PerspectiveCamera(66,1,.05,160);
   const names=[...new Set(Object.values(MT).filter(d=>d[0]).map(d=>d[0]))],jobs=[];for(const n of names)jobs.push([n,true],[n+'_n',false]);jobs.push(['leaf',false],['sky',false]);let done=0;const tot=jobs.length+5,prog=()=>{$('bar').style.transform=`scaleX(${++done/tot})`};
+  if(!$('d:tex/sky.webp')){for(const[n]of jobs)pull('tex/'+n+'.webp');for(const n of['S','G','F1','F2','B']){pull(n+'.bin.gz',true);for(const l of['day','lamp'])if(IDX.units[n].lm[l])pull(`${n}_${l}.webp`)}}
   for(const[n,s]of jobs){tex[n]=await texture('tex/'+n+'.webp',s,n!=='sky');prog()}tex.sky.wrapS=T.RepeatWrapping;tex.sky.generateMipmaps=false;tex.sky.minFilter=T.LinearFilter;
   skyM=sky();for(const n of['S','G','F1','F2','B']){await loadUnit(n);prog()}
   scene.updateMatrixWorld(true);ui();tips();dpr=Math.min(devicePixelRatio||1,1);size();const q=new URLSearchParams(location.search);zoneTick(true);requestAnimationFrame(t=>{last=t;frame(t)});$('loading').hidden=true;$('go').hidden=false;window.DBG={mirrors,get index(){return IDX},step,logic,keys,route,walkTo,startTour,stairs,aim,nav,get path(){return path},get tour(){return tour},tick:dt=>{doorsTick(dt);light(dt)},draw:()=>{camera.position.set(pl.x,pl.y+pl.h,pl.z);camera.rotation.set(pl.pitch,pl.yaw,0,'YXZ');skyM.position.copy(camera.position);glowMat.uniforms.hpx.value=renderer.domElement.height/2;reflect();renderer.render(scene,camera)},st,pl,go,U,TUNE,units,doors,get env(){return scene.environment},probes,renderer,scene,camera,zoneTick,ride,ground,collide,size:(k)=>{dpr=k;size()}}
- }catch(e){console.error(e);$('loading').textContent='تعذّر تشغيل العرض ثلاثي الأبعاد: '+e.message+' — جرّب Edge أو Chrome محدّث.'}})();
+ }catch(e){console.error(e);$('loading').textContent=tr('تعذّر تشغيل العرض ثلاثي الأبعاد: ')+e.message+tr(' — جرّب Edge أو Chrome محدّث.')}})();

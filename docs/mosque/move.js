@@ -73,9 +73,9 @@ let seated=false;function sit(v){if(seated===v)return;seated=v;acts()}
 function posture(dt){pl.h+=((seated?.82:1.66)-pl.h)*(1-Math.exp(-dt*2.6))}
 /* buttons that belong to the place you are standing in */
 function acts(){const e=$('act'),r=st.room,n=r?r.name:'',l=level(),B=[];if(!st.started||tour){e.hidden=true;return}
-  if(/^lift/.test(n))for(const f of[-1,0,1,2])B.push([FL[f],()=>ride(f),f===l]);
-  else if(stairAt()&&!stairBusy){const S=stairAt();if(S.canUp)B.push(['اطلع إلى '+FL[S.up],()=>stairs(1)]);if(S.canDown)B.push(['انزل إلى '+FL[S.down],()=>stairs(-1)])}
-  else if(n==='hall'||n==='whall')B.push([seated?'قم':'اجلس على السجاد',()=>{halt();sit(!seated)}]);
+  if(/^lift/.test(n))for(const f of[-1,0,1,2])B.push([tr(FL[f]),()=>ride(f),f===l]);
+  else if(stairAt()&&!stairBusy){const S=stairAt();if(S.canUp)B.push([tr('اطلع إلى')+' '+tr(FL[S.up]),()=>stairs(1)]);if(S.canDown)B.push([tr('انزل إلى')+' '+tr(FL[S.down]),()=>stairs(-1)])}
+  else if(n==='hall'||n==='whall')B.push([tr(seated?'قم':'اجلس على السجاد'),()=>{halt();sit(!seated)}]);
   e.replaceChildren(...B.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.setAttribute('aria-current','true');return b}));e.hidden=!B.length}
 function hint(v){$('hint').hidden=!v}
 /* guided tour */
@@ -91,10 +91,11 @@ const STOPS=[
  {at:[6.3,31.6],yaw:2*HALF,pitch:.14,say:'المحراب ونوافذ المشربية على الشارع.',s:6},
  {at:[6.3,25],yaw:2*HALF,pitch:.04,sit:true,say:'اجلس شوي وشوف المكان. الجولة خلصت، وتقدر تكمل بنفسك.',s:5}];
 async function startTour(){halt();go(11.6,43.5,0,0,.06);const me=tour={};hint(false);acts();document.body.classList.add('touring');$('bTour').setAttribute('aria-pressed','true');
-  for(const s of STOPS){cap(s.say);await walkTo(...s.at,{yaw:s.yaw,pitch:s.pitch,sp:1.75});if(tour!==me)return;if(s.sit)sit(true);await wait(s.s);if(tour!==me)return;
+  for(const[i,s]of STOPS.entries()){capI=i;cap(TT('tour',i,s.say));await walkTo(...s.at,{yaw:s.yaw,pitch:s.pitch,sp:1.75});if(tour!==me)return;if(s.sit)sit(true);await wait(s.s);if(tour!==me)return;
     if(s.lift!==undefined){ride(s.lift);while(pl.lift){await wait(.2);if(tour!==me)return}await wait(.9);if(tour!==me)return}}
   endTour()}
 function endTour(){if(!tour)return;tour=null;cap('');document.body.classList.remove('touring');$('bTour').setAttribute('aria-pressed','false');if(path){const p=path;path=null;p.done(false)}acts()}
+let capI=-1;function recap(){if(tour&&capI>=0)cap(TT('tour',capI,STOPS[capI].say))}
 function cap(t){$('cap').textContent=t;$('cap').hidden=!t}
 function moveUI(){
   $('bTour').onclick=()=>{if(!st.started)enter();tour?endTour():startTour()};$('bHelp').onclick=()=>hint($('hint').hidden);$('hintX').onclick=()=>hint(false);
